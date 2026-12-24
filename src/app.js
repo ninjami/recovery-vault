@@ -13,7 +13,7 @@ const state = fresh();
 function fresh() {
   return { header: DEFAULT_HEADER, entries: [], passphrase: null, dirty: false,
            openId: null, editingId: null, query: "", pendingBytes: null, pendingName: "", lastArmored: "",
-           pendingHandle: null, handle: null, onDisk: null }; // handle: the opened file, where the browser can save back to it
+           shownId: null, pendingHandle: null, handle: null, onDisk: null }; // handle: the opened file, where the browser can save back to it
 }
 let nextId = 1;
 
@@ -265,6 +265,8 @@ function el(tag, props, ...kids) {
 }
 // Icons are 2.5px round-capped lines on a 24px grid, drawn at 20px.
 const ICONS = {
+  show: ["M2.5 12C5 7.500 8.500 5.500 12 5.500s7 2 9.500 6.500c-2.500 4.500-6 6.500-9.500 6.500S5 16.500 2.500 12z", "M12 9.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z"],
+  hide: ["M3 10c2.500 3.500 5.500 5 9 5s6.500-1.500 9-5", "M12 15v3.500M6.500 13.500L5 16.500M17.500 13.500l1.500 3"],
   lock: ["M6.5 11h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z", "M8.5 11V8a3.5 3.5 0 0 1 7 0v3"],
   save: ["M12 4v11", "M7.5 10.5L12 15l4.5-4.5", "M5 20h14"],
   plus: ["M12 5v14", "M5 12h14"],
@@ -331,7 +333,7 @@ function render() {
       el("span", { class: "count small", text: String(lines) }));
     if (isCurrent) item.setAttribute("aria-current", "true");
     if (!wide.matches) item.append(icon("next"));
-    item.addEventListener("click", () => { if (state.editingId != null) return; state.openId = e.id; render(); });
+    item.addEventListener("click", () => { if (state.editingId != null) return; state.openId = e.id; state.shownId = null; render(); });
     list.append(el("li", null, item));
   }
 
@@ -339,13 +341,25 @@ function render() {
   if (!current) return;
   if (!wide.matches && !editing) {
     const back = el("button", { type: "button", class: "quiet with-icon", id: "btn-back" }, icon("back"), el("span", { text: "All entries" }));
-    back.addEventListener("click", () => { state.openId = null; render(); });
+    back.addEventListener("click", () => { state.openId = state.shownId = null; render(); });
     detail.append(back);
   }
   detail.append(editing ? renderForm(current) : renderEntry(current));
 }
 
+// Values are listed half hidden: "Label: " stays, then two characters and a fixed number of dots,
+// so neither the rest nor the length can be read off the screen. Copying works without showing them.
+const LABEL = /^([^:]{1,40}:\s+)(\S.*)$/;
+function hidden(line) {
+  const m = LABEL.exec(line), value = m ? m[2] : line;
+  return (m ? m[1] : "") + (value.length >= 8 ? value.slice(0, 2) : "") + "••••••";
+}
+
 function renderEntry(e) {
+  const shown = state.shownId === e.id;
+  const eye = iconButton(shown ? "hide" : "show", shown ? "Hide codes" : "Show codes");
+  eye.id = "btn-eye"; eye.setAttribute("aria-pressed", String(shown));
+  eye.addEventListener("click", () => { state.shownId = shown ? null : e.id; render(); $("btn-eye")?.focus(); });
   const lines = e.body.split("\n").map((l) => l.trim()).filter(Boolean);
   const edit = iconButton("edit", "Edit");
   edit.addEventListener("click", () => startEdit(e));
@@ -356,20 +370,20 @@ function renderEntry(e) {
     setTimeout(() => { if (!del.isConnected) return; delete del.dataset.armed; del.classList.add("is-icon"); del.textContent = ""; del.append(icon("trash")); }, 3000);
   });
   const card = el("div", { class: "card" },
-    el("div", { class: "card-head" }, el("h2", { text: e.name || "Untitled" }), el("div", { class: "icon-btns" }, edit, del)));
+    el("div", { class: "card-head" }, el("h2", { text: e.name || "Untitled" }), el("div", { class: "icon-btns" }, lines.length ? eye : null, edit, del)));
   if (!lines.length) { card.append(el("p", { class: "small", text: "This entry is empty." })); return card; }
   const codes = el("ul", { class: "codes" });
   lines.forEach((line, i) => {
     const btn = iconButton("copy", "Copy", " copy-btn" + (i % 2 ? " alt" : ""));
     btn.addEventListener("click", async () => {
       // "Label: value" lines copy only the value.
-      const m = /^[^:]{1,40}:\s+(\S.*)$/.exec(line);
-      const ok = await copyText(m ? m[1] : line);
+      const m = LABEL.exec(line);
+      const ok = await copyText(m ? m[2] : line);
       if (!ok) return;
       btn.textContent = ""; btn.append(icon("check")); btn.classList.add("is-done");
       setTimeout(() => { btn.textContent = ""; btn.append(icon("copy")); btn.classList.remove("is-done"); }, 1600);
     });
-    codes.append(el("li", null, el("span", { class: "code", text: line }), btn));
+    codes.append(el("li", null, el("span", { class: "code", text: shown ? line : hidden(line) }), btn));
   });
   card.append(codes);
   return card;

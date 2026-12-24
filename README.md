@@ -8,7 +8,7 @@ It is a simple page around [age](https://age-encryption.org), an open encryption
 
 There is nothing to install and no account. It is a single HTML file that opens your vault in the browser, on your device. You use it the day you need a recovery code and forget about it the rest of the time.
 
-**Why apart?** A recovery code gets you past 2FA. If it sits next to your passwords, one break-in gives away both.
+**Why apart?** A recovery code gets you past 2FA. If it sits next to your passwords, one break-in gives away both. The passphrase for this file can live in your password manager, as long as the file does not.
 
 > Not independently audited. Read the code, or try it with made-up codes first.
 

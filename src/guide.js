@@ -36,12 +36,14 @@ const PICS = {
   install: at(40, 34, win(280, 150)) + `<text class="m s" x="62" y="104">$ brew install age</text><path class="k" d="M214 93h8v13h-8z"/>`,
   plain: at(84, 20, solid("M6 1h146l38 38v134q0 5-5 5H6q-5 0-5-5V6q0-5 5-5z") + line("M152 1v33q0 5 5 5h33")) + [["## GitHub", 62], ["3f9a1-c07d2", 84], ["8b44e-19fa0", 104], ["## Google", 142], ["4821 0937", 164]].map(([t, y]) => `<text class="m s" x="106" y="${y}">${t}</text>`).join(""),
   beside: at(50, 34, solid("M6 1h70l18 20h154q6 0 6 6v116q0 6-6 6H6q-5 0-5-6V7q0-6 5-6z")) + at(92, 78, vaultFile) + at(192, 92, solid(chip(76, 52))) + label(230, 123, "age", "m"),
+  apart: at(24, 48, win(130, 104)) + at(44, 90, solid(chip(90, 40))) + [0, 1, 2, 3].map((i) => `<circle class="k" cx="${66 + i * 15}" cy="110" r="3"/>`).join("") + `<path class="p" d="M184 26v158"/>` + at(238, 62, vaultFile) + label(89, 184, "Passwords") + label(272, 184, "Recovery codes"),
   noreset: at(130, 42, bigLock(false)) + label(56, 118, "?", "q") + label(306, 118, "?", "q"),
 };
 
 // ── Guide: rows of slides to click through. Text between `backticks` is set as code. ──
 const GUIDE = {
   use: [
+    ["Why not in the password manager?", "Two locks, two places", "A recovery code gets you past 2FA. If it sits next to your password, one break-in gives away both. So keep the passwords there and this file somewhere else. The six words can live in your password manager, as long as the file does not.", "apart"],
     ["Step 1", "Start a vault", "Type a service and its codes, press Done, then save. The page gives you six words. Copy them into your password manager before you go on.", "words"],
     ["Step 2", "Keep one file", "Your vault is a single file, `recovery.age`. Keep it in iCloud Drive or Google Drive, with a copy on your computer. It is encrypted, so those copies are safe to sync.", "onefile"],
     ["Step 3", "Open it here", "Press Open vault and choose the file, or drop it on this page. Nothing is uploaded. Entries you had already typed are added to it.", "open"],

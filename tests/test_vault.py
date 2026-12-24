@@ -130,6 +130,18 @@ with sync_playwright() as p:
     check("a changed file is refused", not pg.is_visible("#view-vault"))
     pg.click("#btn-unlock-back")
 
+    # ── codes are half hidden until asked for ──
+    add("Mask", "Recovery key: ABCD-EFGH-IJKL\n1234\nzz9-plural", click=False)
+    drawn = lambda: pg.inner_html(".wrap") + pg.evaluate("[...document.querySelectorAll('input,textarea')].map(f => f.value).join()")
+    codes = lambda: pg.locator("#detail .code").all_inner_texts()
+    check("codes are half hidden", codes() == ["Recovery key: AB••••••", "••••••", "zz••••••"], codes())
+    check("hidden codes are not in the page at all", not any(x in drawn() for x in ("EFGH", "1234", "plural")))
+    pg.click("#btn-eye"); check("the eye shows them", codes()[2] == "zz9-plural", codes())
+    pg.click("#btn-eye"); check("and hides them again", "plural" not in drawn())
+    pg.evaluate("Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.copied = t; } } })")
+    pg.locator(".copy-btn").nth(0).click(); check("copying a hidden code copies all of it", pg.evaluate("window.copied") == "ABCD-EFGH-IJKL")
+    pg.click("#btn-lock"); pg.click("#btn-lock-yes")
+
     # ── a vault made by the age program, and merging into it ──
     (TMP / "plain.txt").write_text("# header\n\n## GitHub\naaa-111\nold-999\n\n## Google\n4821 0937\n")
     rc, out = age(["-a", "-p", "-o", str(TMP / "cli.age"), str(TMP / "plain.txt")], [CLI_PASS, CLI_PASS])
