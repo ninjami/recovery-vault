@@ -30,6 +30,8 @@ const html = read("src/index.html").replace(/%(CSP|STYLE|SCRIPT|TEMPLATES|LOGO)%
 
 mkdirSync("dist", { recursive: true });
 writeFileSync("dist/recovery-vault.html", html);
+mkdirSync("site", { recursive: true });
+writeFileSync("site/index.html", html); // the same bytes, under the name a web host expects
 const sum = createHash("sha256").update(html).digest("hex");
 writeFileSync("dist/SHA256SUMS", `${sum}  recovery-vault.html\n`);
 console.log(`dist/recovery-vault.html  ${(html.length / 1024).toFixed(0)} KB  ${sum}`);

@@ -63,7 +63,7 @@ Browsers do not let a page wipe memory reliably. After locking, close the tab as
 ```sh
 npm ci
 npm run build
-git diff --exit-code dist
+git diff --exit-code dist site
 ```
 
 The build is not minified. `src/app.js` is the part written for this project, and the rest of the script is the encryption library and the word list.
@@ -77,10 +77,14 @@ python3 tests/test_vault.py /path/to/chrome
 
 ## Hosting it
 
-Serve `dist/recovery-vault.html` exactly as it is. Turn off anything that rewrites HTML or injects scripts, such as analytics. Send this header too, because it cannot be set from inside the page:
+`site/` holds the same file as `index.html`, plus a `_headers` file for Cloudflare. `wrangler.jsonc` points Cloudflare at that folder. No build runs there, so the site serves exactly what is in this repository.
 
-```
-Content-Security-Policy: frame-ancestors 'none'
+Leave off anything that rewrites HTML or injects scripts, such as analytics. The `no-transform` header asks Cloudflare not to. On another host, send the headers in `site/_headers` yourself.
+
+To check a hosted copy, compare its hash with `dist/SHA256SUMS`:
+
+```sh
+curl -s https://your-address.example/ | shasum -a 256
 ```
 
 ## Security problems

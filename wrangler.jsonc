@@ -1,0 +1,6 @@
+{
+  // Cloudflare serves the committed file in site/ as it is. No build runs there.
+  "name": "recovery-vault",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./site" }
+}
