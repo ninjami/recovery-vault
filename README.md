@@ -1,4 +1,6 @@
-# Recovery vault
+# Rekoveri
+
+<img src="src/logo.svg" width="96" alt="A black notebook with a keyhole">
 
 Keep your 2FA recovery codes apart from your passwords, in one encrypted file.
 
@@ -10,11 +12,15 @@ There is nothing to install and no account. It is a single HTML file that opens 
 
 > Not independently audited. Read the code, or try it with made-up codes first.
 
+## Why it exists
+
+I turned on 2FA for Laravel Forge and got a list of recovery codes to keep somewhere safe. Claude advised against putting them in my password manager, next to the password they protect. I couldn't find a simple place for them, so I made one.
+
 ## Use it
 
 **[vault.ninjami.com](https://vault.ninjami.com)** is the quickest way. It serves the same file as this repository, and your vault never leaves your device.
 
-If you would rather not trust a hosted page, download `dist/recovery-vault.html` and open it in a browser on your computer. It works offline.
+If you would rather not trust a hosted page, download `dist/rekoveri.html` and open it in a browser on your computer. It works offline.
 
 1. Open the page either way.
 2. Type a service and its codes, press **Done**, then **Save file**.
@@ -27,7 +33,7 @@ Do not keep the only copy of the passphrase, or the codes for your password mana
 
 ### Install it as an app (optional)
 
-In Chrome or Edge on a computer, open [vault.ninjami.com](https://vault.ninjami.com) and use the install icon in the address bar. You can then open `.age` files with Recovery vault from Finder or Explorer, edit the entries and save into the same file. It is still the hosted page in its own window, so it needs a connection to start.
+In Chrome or Edge on a computer, open [vault.ninjami.com](https://vault.ninjami.com) and use the install icon in the address bar. You can then open `.age` files with Rekoveri from Finder or Explorer, edit the entries and save into the same file. It is still the hosted page in its own window, so it needs a connection to start.
 
 An `.age` file that holds something other than a vault is never written to.
 
@@ -105,6 +111,6 @@ Please report them privately to viljami@ninjami.com, not in a public issue.
 
 ## Licence
 
-The code is [MIT](LICENSE). The bundled library, fonts and word list keep their own licences, in [`licenses`](licenses). The Ninjami name and logo are not covered: if you publish a changed version, use your own.
+The code is [MIT](LICENSE). The bundled library, fonts and word list keep their own licences, in [`licenses`](licenses). The Rekoveri and Ninjami names and logos are not covered: if you publish a changed version, use your own.
 
 Made by [Ninjami](https://ninjami.com).

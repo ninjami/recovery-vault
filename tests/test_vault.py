@@ -1,4 +1,4 @@
-"""End-to-end checks for dist/recovery-vault.html.
+"""End-to-end checks for dist/rekoveri.html.
 
 Needs: python3, `pip install playwright pexpect`, Chrome, and the `age` program.
 Run:   python3 tests/test_vault.py [path to Chrome]
@@ -8,7 +8,7 @@ from pathlib import Path
 import pexpect
 from playwright.sync_api import sync_playwright
 
-PAGE = Path(__file__).resolve().parent.parent / "dist" / "recovery-vault.html"
+PAGE = Path(__file__).resolve().parent.parent / "dist" / "rekoveri.html"
 CHROME = sys.argv[1] if len(sys.argv) > 1 else shutil.which("google-chrome") or shutil.which("chromium")
 CLI_PASS = "correct horse battery staple test phrase"
 TMP = Path(tempfile.mkdtemp())

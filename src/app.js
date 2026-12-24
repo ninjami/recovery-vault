@@ -438,7 +438,7 @@ async function saveVault() {
   try {
     if (handle && (await handle.requestPermission({ mode: "readwrite" })) !== "granted") handle = null;
     else if (!handle && canSaveBack()) {
-      handle = await window.showSaveFilePicker({ suggestedName: FILE_NAME, types: [{ description: "Recovery vault", accept: { "application/octet-stream": [".age"] } }] });
+      handle = await window.showSaveFilePicker({ suggestedName: FILE_NAME, types: [{ description: "Rekoveri vault", accept: { "application/octet-stream": [".age"] } }] });
       state.onDisk = null; // a place chosen just now, which the browser has confirmed
     }
   } catch (err) {

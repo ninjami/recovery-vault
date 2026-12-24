@@ -1,4 +1,4 @@
-// Builds dist/recovery-vault.html: one file with everything inside and no outside requests.
+// Builds dist/rekoveri.html: one file with everything inside and no outside requests.
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -25,15 +25,15 @@ const csp = [
 ].join("; ");
 
 const notices = readdirSync("licenses").sort().map((f) => `== ${f} ==\n\n${read("licenses/" + f).trim()}`).join("\n\n").replace(/--+/g, (d) => "- ".repeat(d.length).trim());
-const parts = { CSP: csp, STYLE: style, SCRIPT: script, TEMPLATES: templates, LOGO: `data:image/svg+xml;base64,${b64("src/ninjami-head.svg")}` };
+const parts = { CSP: csp, STYLE: style, SCRIPT: script, TEMPLATES: templates, LOGO: `data:image/svg+xml;base64,${b64("src/logo.svg")}` };
 const html = read("src/index.html").replace(/%(CSP|STYLE|SCRIPT|TEMPLATES|LOGO)%/g, (_, k) => parts[k])
   + `<!--\nThird-party notices\n\n${notices}\n-->\n`;
 
 mkdirSync("dist", { recursive: true });
-writeFileSync("dist/recovery-vault.html", html);
+writeFileSync("dist/rekoveri.html", html);
 mkdirSync("site", { recursive: true });
 writeFileSync("site/manifest.webmanifest", JSON.stringify({
-  id: "/", name: "Recovery vault", short_name: "Vault", start_url: "/", scope: "/", display: "standalone",
+  id: "/", name: "Rekoveri", short_name: "Rekoveri", start_url: "/", scope: "/", display: "standalone",
   description: "Keep your recovery codes apart from your passwords, in one encrypted age file.",
   background_color: "#f6f4ef", theme_color: "#f6f4ef",
   icons: [192, 512].map((n) => ({ src: `data:image/png;base64,${b64(`src/icon-${n}.png`)}`, sizes: `${n}x${n}`, type: "image/png", purpose: "any" })),
@@ -42,5 +42,5 @@ writeFileSync("site/manifest.webmanifest", JSON.stringify({
 }, null, 2) + "\n");
 writeFileSync("site/index.html", html); // the same bytes, under the name a web host expects
 const sum = createHash("sha256").update(html).digest("hex");
-writeFileSync("dist/SHA256SUMS", `${sum}  recovery-vault.html\n`);
-console.log(`dist/recovery-vault.html  ${(html.length / 1024).toFixed(0)} KB  ${sum}`);
+writeFileSync("dist/SHA256SUMS", `${sum}  rekoveri.html\n`);
+console.log(`dist/rekoveri.html  ${(html.length / 1024).toFixed(0)} KB  ${sum}`);

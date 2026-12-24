@@ -1,5 +1,5 @@
 {
-  "name": "recovery-vault",
+  "name": "rekoveri",
   "version": "0.1.0",
   "private": true,
   "description": "Keep your recovery codes apart from your passwords, in one encrypted file.",
