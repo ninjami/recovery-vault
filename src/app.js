@@ -12,7 +12,8 @@ const $ = (id) => document.getElementById(id);
 const state = fresh();
 function fresh() {
   return { header: DEFAULT_HEADER, entries: [], passphrase: null, dirty: false,
-           openId: null, editingId: null, query: "", pendingBytes: null, pendingName: "", lastArmored: "" };
+           openId: null, editingId: null, query: "", pendingBytes: null, pendingName: "", lastArmored: "",
+           pendingHandle: null, handle: null, onDisk: null }; // handle: the opened file, where the browser can save back to it
 }
 let nextId = 1;
 
@@ -129,23 +130,32 @@ function mergeInto(entries, added) {
 }
 const countText = (n) => n + (n === 1 ? " new entry" : " new entries");
 function openError(text) { $($("import").hidden ? "save-msg" : "start-msg").textContent = text; }
-function offerUnlock(bytes, name) {
+function offerUnlock(bytes, name, handle = null) {
   $("setpass-form").hidden = true;
   const n = newEntries().length;
   $("unlock-merge").hidden = !n;
   $("unlock-merge").textContent = n ? countText(n) + " will be added to this vault." : "";
-  state.pendingBytes = bytes; state.pendingName = name;
+  state.pendingBytes = bytes; state.pendingName = name; state.pendingHandle = handle;
   $("unlock-file").textContent = name;
   $("unlock-msg").textContent = ""; $("start-msg").textContent = "";
   show("unlock");
   $("unlock-pass").focus();
 }
-async function takeFile(file) {
+async function takeFile(file, handle = null) {
   if (!file) return;
   if (file.size > 5e6) { openError("That file is too large to be a vault."); return; }
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (!bytes.length) { openError("That file is empty."); return; }
-  offerUnlock(bytes, file.name);
+  offerUnlock(bytes, file.name, handle);
+}
+// Chrome and Edge can save back to the file you opened. Safari and Firefox cannot, and download instead.
+const canSaveBack = () => "showOpenFilePicker" in window && "showSaveFilePicker" in window;
+async function chooseFile() {
+  if (!canSaveBack()) { $("file-input").click(); return; }
+  let handle;
+  try { [handle] = await window.showOpenFilePicker(); }
+  catch (err) { if (err?.name !== "AbortError") $("file-input").click(); return; }
+  try { takeFile(await handle.getFile(), handle); } catch { openError("That file could not be read."); }
 }
 $("file-input").addEventListener("change", (e) => takeFile(e.target.files[0]));
 // On the first screen a vault file can be dropped anywhere. Elsewhere a drop is ignored, so it cannot navigate away.
@@ -153,9 +163,13 @@ addEventListener("dragover", (e) => { e.preventDefault(); $("import").classList.
 addEventListener("dragleave", (e) => { if (!e.relatedTarget) $("import").classList.remove("over"); });
 addEventListener("drop", (e) => {
   e.preventDefault(); $("import").classList.remove("over");
-  if (!state.passphrase && !$("view-vault").hidden) takeFile(e.dataTransfer.files[0]);
+  if (state.passphrase || $("view-vault").hidden) return;
+  const file = e.dataTransfer.files[0], item = e.dataTransfer.items[0];
+  // Must be asked for during the drop itself. Browsers without it give a plain file.
+  const asked = canSaveBack() && item?.getAsFileSystemHandle ? item.getAsFileSystemHandle().catch(() => null) : null;
+  Promise.resolve(asked).then((h) => takeFile(file, h?.kind === "file" ? h : null));
 });
-for (const id of ["btn-open", "btn-merge-side", "btn-merge-save"]) $(id).addEventListener("click", () => $("file-input").click());
+for (const id of ["btn-open", "btn-merge-side", "btn-merge-save"]) $(id).addEventListener("click", chooseFile);
 $("btn-paste-toggle").addEventListener("click", () => {
   const open = $("paste-box").hidden;
   $("paste-box").hidden = !open; $("btn-paste-toggle").setAttribute("aria-expanded", String(open));
@@ -189,7 +203,7 @@ $("unlock-form").addEventListener("submit", async (e) => {
     if (text === null) throw lastErr;
     const added = newEntries(), vault = parseVault(text);
     mergeInto(vault.entries, added);
-    Object.assign(state, fresh(), vault, { passphrase: used, dirty: added.length > 0 });
+    Object.assign(state, fresh(), vault, { passphrase: used, dirty: added.length > 0, handle: state.pendingHandle, onDisk: state.pendingBytes });
     $("vault-name").textContent = $("unlock-file").textContent;
     $("unlock-pass").value = "";
     openVault();
@@ -201,7 +215,7 @@ $("unlock-form").addEventListener("submit", async (e) => {
   } finally { $("btn-unlock").disabled = false; }
 });
 $("btn-unlock-back").addEventListener("click", () => {
-  state.pendingBytes = null; clearSecrets(); $("file-input").value = "";
+  state.pendingBytes = state.pendingHandle = null; clearSecrets(); $("file-input").value = "";
   show("vault");
 });
 $("btn-show").addEventListener("click", () => {
@@ -378,6 +392,20 @@ function download(text) {
   const a = el("a", { href: url, download: FILE_NAME }); document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
+// Saving into the file itself. Returns "saved", "changed" (someone else wrote to it) or "refused".
+const sameBytes = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+const readBytes = async (handle) => new Uint8Array(await (await handle.getFile()).arrayBuffer());
+async function saveBack(handle, text) {
+  try {
+    if (state.onDisk && !sameBytes(await readBytes(handle), state.onDisk)) return "changed";
+    const w = await handle.createWritable(); // written to a temporary file, swapped in on close
+    const bytes = new TextEncoder().encode(text);
+    await w.write(bytes); await w.close();
+    if (!sameBytes(await readBytes(handle), bytes)) return "refused";
+    state.onDisk = bytes;
+    return "saved";
+  } catch { return "refused"; }
+}
 async function saveVault() {
   const msg = $("save-msg");
   if (state.editingId != null) { msg.textContent = "Finish the entry you are editing first."; return; }
@@ -386,16 +414,40 @@ async function saveVault() {
     $("setpass-form").scrollIntoView({ block: "nearest" });
     return;
   }
-  msg.textContent = "Encrypting…";
   $("btn-save").disabled = true;
+  // Ask about the file first, while the browser still counts this as your click.
+  let handle = state.handle;
+  try {
+    if (handle && (await handle.requestPermission({ mode: "readwrite" })) !== "granted") handle = null;
+    else if (!handle && canSaveBack()) {
+      handle = await window.showSaveFilePicker({ suggestedName: FILE_NAME, types: [{ description: "Recovery vault", accept: { "application/octet-stream": [".age"] } }] });
+      state.onDisk = null; // a place chosen just now, which the browser has confirmed
+    }
+  } catch (err) {
+    if (err?.name === "AbortError") { msg.textContent = "Not saved yet. Press Save file to try again."; $("btn-save").disabled = false; return; }
+    handle = null;
+  }
+  msg.textContent = "Encrypting…";
   await new Promise((r) => setTimeout(r, 40));
   try {
     const enc = new Encrypter(); enc.setPassphrase(state.passphrase);
     const armored = armor.encode(await enc.encrypt(serializeVault()));
     state.lastArmored = armored;
+    const result = handle ? await saveBack(handle, armored) : "none";
+    if (result === "saved") {
+      state.handle = handle;
+      $("vault-name").textContent = handle.name;
+      setDirty(false);
+      msg.textContent = "Saved to " + handle.name + ".";
+      return;
+    }
     download(armored);
-    setDirty(false);
-    msg.textContent = "Downloaded " + FILE_NAME + ". Replace every old copy with it.";
+    if (result === "changed") {
+      msg.textContent = "The file has changed since you opened it, so it was left alone. Your version was downloaded instead. Open the newer file and add what is missing.";
+    } else {
+      setDirty(false);
+      msg.textContent = (result === "refused" ? "The file could not be written. " : "") + "Downloaded " + FILE_NAME + ". Replace every old copy with it.";
+    }
     $("copy-enc-row").hidden = false;
   } catch (err) {
     msg.textContent = "Encrypting failed: " + (err && err.message ? err.message : "unknown error");

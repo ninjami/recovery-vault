@@ -21,7 +21,7 @@ If you would rather not trust a hosted page, download `dist/recovery-vault.html`
 3. Store the generated passphrase in your password manager.
 4. Keep `recovery.age` somewhere else, such as a cloud drive, with a second copy.
 
-To change something later, open the vault, edit, save, and replace every old copy. You can also type new entries first and then add them to an existing vault.
+To change something later, open the vault, edit and save. Chrome and Edge on a computer save into the file you opened, so a vault in your Google Drive or iCloud Drive folder syncs as usual. If the file changed in the meantime, it is left alone and your version is downloaded. Safari, Firefox and phones always download a new file, which you put where the old one was. You can also type new entries first and then add them to an existing vault.
 
 Do not keep the only copy of the passphrase, or the codes for your password manager itself, somewhere you can only reach with those codes.
 

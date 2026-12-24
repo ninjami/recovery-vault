@@ -43,11 +43,11 @@ const PICS = {
 const GUIDE = {
   use: [
     ["Step 1", "Start a vault", "Type a service and its codes, press Done, then save. The page gives you six words. Copy them into your password manager before you go on.", "words"],
-    ["Step 2", "Keep one file", "Your vault is a single file, recovery.`age`.txt. Keep it in iCloud Drive or Google Drive, with a copy on your computer. It is encrypted, so those copies are safe to sync.", "onefile"],
+    ["Step 2", "Keep one file", "Your vault is a single file, `recovery.age`. Keep it in iCloud Drive or Google Drive, with a copy on your computer. It is encrypted, so those copies are safe to sync.", "onefile"],
     ["Step 3", "Open it here", "Press Open vault and choose the file, or drop it on this page. Nothing is uploaded. Entries you had already typed are added to it.", "open"],
     ["Step 4", "Unlock", "Paste or type your six words. Spaces or dashes both work, and capitals do not matter.", "unlock"],
     ["Step 5", "Copy or change", "Use the copy icon next to a code. Add, edit or delete entries when a service gives you new codes.", "copy"],
-    ["Step 6", "Save, then replace", "If you changed anything, press Save file. You get a new recovery.`age`.txt. Put it where the old one was, in every place you keep a copy.", "replace"],
+    ["Step 6", "Save, then replace", "If you changed anything, press Save file. In Chrome and Edge on a computer, it saves into the file you opened. In other browsers you get a new file, so put it where the old one was.", "replace"],
     ["Step 7", "Lock", "Press the lock when you are done. If you only looked, there is nothing to save. The page also locks itself after ten idle minutes.", "lock"],
   ],
   safe: [

@@ -3,7 +3,7 @@
 Needs: python3, `pip install playwright pexpect`, Chrome, and the `age` program.
 Run:   python3 tests/test_vault.py [path to Chrome]
 """
-import os, re, shutil, socket, sys, tempfile, threading
+import functools, http.server, os, re, shutil, socket, sys, tempfile, threading
 from pathlib import Path
 import pexpect
 from playwright.sync_api import sync_playwright
@@ -53,6 +53,8 @@ def age(args, answers):
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=CHROME, args=[] if os.geteuid() else ["--no-sandbox"])
     ctx = browser.new_context(viewport={"width": 1100, "height": 900}, accept_downloads=True)
+    # Most checks run as Safari and Firefox do, without saving back to the opened file.
+    ctx.add_init_script("delete window.showOpenFilePicker; delete window.showSaveFilePicker;")
     pg = ctx.new_page()
     errors, requests = [], []
     pg.on("pageerror", lambda e: errors.append(str(e)))
@@ -190,6 +192,46 @@ with sync_playwright() as p:
     pg2.goto(PAGE.as_uri()); pg2.wait_for_timeout(1000)
     outside = [u for u in seen if not u.startswith(("data:", PAGE.as_uri()))]
     check("no outside requests", not outside, outside)
+
+    # ── saving back into the opened file (Chrome and Edge) ──
+    # Real browser file handles, from its private storage, stand in for the system file dialog.
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    web = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(PAGE.parent)))
+    threading.Thread(target=web.serve_forever, daemon=True).start()
+    ctx2 = browser.new_context(accept_downloads=True)
+    ctx2.add_init_script("""
+      const pick = async () => (await navigator.storage.getDirectory()).getFileHandle('my.age', { create: true });
+      window.showOpenFilePicker = async () => [await pick()];
+      window.showSaveFilePicker = async () => { if (window.cancelSave) throw new DOMException('x', 'AbortError'); return pick(); };
+      window.disk = async () => (await (await pick()).getFile()).text();
+      window.overwrite = async (t) => { const w = await (await pick()).createWritable(); await w.write(t); await w.close(); };
+    """)
+    pg = ctx2.new_page(); errors.clear(); downloads = []
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    pg.on("download", lambda d: downloads.append(d))
+    pg.on("dialog", lambda d: d.accept())
+    said = lambda text: pg.locator("#save-msg", has_text=text).wait_for(timeout=60000)
+    pg.goto(f"http://127.0.0.1:{web.server_port}/{PAGE.name}")
+    add("GitHub", "first-1", click=False)
+    pg.click("#btn-save"); phrase = pg.input_value("#setpass-phrase"); pg.check("#setpass-stored")
+    pg.evaluate("window.cancelSave = true"); pg.click("#btn-setpass-save"); said("Not saved yet")
+    check("cancelling the save keeps the work", names() == ["GitHub"] and pg.is_visible("#btn-save"))
+    pg.evaluate("window.cancelSave = false"); pg.click("#btn-save"); said("Saved to my.age")
+    first = pg.evaluate("disk()")
+    add("Google", "second-2"); pg.click("#btn-save"); pg.wait_for_timeout(200); said("Saved to my.age")
+    second = pg.evaluate("disk()")
+    check("saves into the same file, without downloads", first != second and not downloads and not pg.is_visible("#btn-save"))
+    (TMP / "inplace.age").write_text(second)
+    rc, out = age(["-d", str(TMP / "inplace.age")], [phrase])
+    check("the age program opens it", rc == 0 and "first-1" in out and "second-2" in out, out)
+    pg.click("#btn-lock"); pg.click("#btn-open"); pg.fill("#unlock-pass", phrase); pg.click("#btn-unlock"); opened()
+    add("Apple", "third-3"); pg.click("#btn-save"); said("Saved to my.age")
+    check("reopened, changed and saved in place", pg.evaluate("disk()") != second and not downloads)
+    pg.evaluate("t => overwrite(t)", second)  # as if another device had synced a different version
+    add("Extra", "fourth-4"); pg.click("#btn-save"); said("has changed since you opened it")
+    check("never overwrites a file that changed elsewhere", pg.evaluate("disk()") == second and len(downloads) == 1 and pg.is_visible("#btn-save"))
+    check("no errors while saving in place", not errors, errors)
     browser.close()
 
 shutil.rmtree(TMP)
