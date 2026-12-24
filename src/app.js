@@ -79,7 +79,7 @@ const isStart = () => !state.passphrase && !state.dirty && !state.entries.some((
 function syncStart() {
   const start = isStart() && !$("view-vault").hidden;
   document.querySelector(".wrap").classList.toggle("is-start", start);
-  $("intro").hidden = !start; $("facts").hidden = !start; $("import").hidden = !start;
+  $("intro").hidden = !start; $("intro-age").hidden = !start; $("facts").hidden = !start; $("import").hidden = !start;
 }
 function clearSecrets() {
   for (const id of ["unlock-pass", "setpass-phrase"]) $(id).value = "";

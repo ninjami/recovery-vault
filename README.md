@@ -2,6 +2,8 @@
 
 Keep your 2FA recovery codes apart from your passwords, in one encrypted file.
 
+It is a simple page around [age](https://age-encryption.org), an open encryption tool. The vault it saves is the same kind of file you get by running `age` in a terminal, and either one can open it.
+
 There is nothing to install and no account. It is a single HTML file that opens your vault in the browser, on your device. You use it the day you need a recovery code and forget about it the rest of the time.
 
 **Why apart?** A recovery code gets you past 2FA. If it sits next to your passwords, one break-in gives away both.

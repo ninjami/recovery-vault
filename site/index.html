@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SIUDVQKbX4Dua8ElRyNPPnCHL4xUH9Sy9rv8t4x+Kj8='; style-src 'sha256-dZrv0Cf3K3b6O1PoljGD4Aj4gRnxLJOVCbYx6f+Cx/o='; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/l5HLRgQpKBQw32naranFVuEmG+zoenRSdVJoL+dU3s='; style-src 'sha256-P8+22hjiKZs30bhP8iHrr6z9Eqv2NgS67/HrZCYqOiY='; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="google" content="notranslate">
 <meta name="robots" content="noarchive">
@@ -143,7 +143,7 @@ input[type=password],textarea{font-family:var(--font-mono);font-size:16px}
 .pic text.i{fill:var(--paper);font-family:var(--font-mono)}
 .fact-slide .big{font:400 40px/1.08 var(--font-serif);font-variation-settings:"SOFT" 100,"opsz" 144;letter-spacing:-.018em;text-wrap:balance}
 .fact-text p:last-child{max-width:34rem}
-.fact-text code{font-family:var(--font-mono);font-size:.88em;letter-spacing:0;background:var(--wash);border-radius:6px;padding:.08em .32em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.fact-text code,.lead code{font-family:var(--font-mono);font-size:.88em;letter-spacing:0;background:var(--wash);border-radius:6px;padding:.08em .32em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 @media (max-width:719px){.fact-slide .big{font-size:32px}}
 .code{flex:1;min-width:0;font:400 16px/1.5 var(--font-mono);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 #unlock-form{max-width:33rem}
@@ -175,6 +175,7 @@ input[type=password],textarea{font-family:var(--font-mono);font-size:16px}
 </header>
 <div class="lead">
   <p class="intro" id="intro">Keep your recovery codes apart from your passwords.</p>
+  <p class="small" id="intro-age">A simple page around <code>age</code>, the open encryption tool. You can do the same in a terminal.</p>
 </div>
 
 <!-- ───────── Unlock ───────── -->
@@ -9405,6 +9406,7 @@ function syncStart() {
   const start = isStart() && !$("view-vault").hidden;
   document.querySelector(".wrap").classList.toggle("is-start", start);
   $("intro").hidden = !start;
+  $("intro-age").hidden = !start;
   $("facts").hidden = !start;
   $("import").hidden = !start;
 }
