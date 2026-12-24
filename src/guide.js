@@ -65,7 +65,7 @@ const GUIDE = {
     ["Other programs", "Go, Rust, TypeScript", "The `age`, `rage` and `typage` programs are written separately and open each other's files. This page uses `typage`. Any of them can open your vault.", "three"],
     ["Step 1", "Install `age`", "It is free. On a Mac with Homebrew: `brew install age`. On Windows: `winget install --id FiloSottile.age`. On Debian or Ubuntu: `apt install age`.", "install"],
     ["Step 2", "Run one command", "In the folder with your vault, run `age -d recovery.age`. Enter the passphrase exactly as you stored it, with the dashes.", "terminal"],
-    ["Step 3", "Read your codes", "They appear as plain text, each service with its codes below it. There is no special format to decode.", "plain"],
+    ["Step 3", "Read your codes", "They appear as plain text, each service with its codes below it. To make a vault this way, put the text in a file and run `age -a -p -o recovery.age codes.txt`.", "plain"],
     ["Extra insurance", "Keep `age` beside it", "Save a copy of the `age` program in the same folder as your vault. Then you do not depend on any website, this one included.", "beside"],
   ],
 };

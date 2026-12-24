@@ -53,7 +53,7 @@ input[type=password],textarea{font-family:var(--font-mono);font-size:16px}
 .tag.is-marked::before{inset:0 -2px;transform:rotate(-.8deg)}
 .mast{display:flex;align-items:center;gap:16px}
 .mast img{height:60px;width:auto;display:block}
-.home{display:flex;align-items:center;gap:16px;border:0;padding:0;background:none;color:inherit;font:inherit;font-variation-settings:inherit;letter-spacing:inherit;text-align:left;cursor:pointer}
+.home{display:flex;align-items:center;gap:13px;border:0;padding:0;background:none;color:inherit;font:inherit;font-variation-settings:inherit;letter-spacing:inherit;text-align:left;cursor:pointer}
 .mast .actions{margin-left:auto;display:flex;gap:24px;align-items:center}
 .mast .actions .btn+.btn{margin-left:-10px}
 .btn.is-top{min-height:42px;padding:0 16px;font-size:16px}
@@ -132,6 +132,7 @@ input[type=password],textarea{font-family:var(--font-mono);font-size:16px}
 .pic text.i{fill:var(--paper);font-family:var(--font-mono)}
 .fact-slide .big{font:400 40px/1.08 var(--font-serif);font-variation-settings:"SOFT" 100,"opsz" 144;letter-spacing:-.018em;text-wrap:balance}
 .fact-text p:last-child{max-width:34rem}
+.lead .quiet{padding:0;font-size:inherit}
 .fact-text code,.lead code{font-family:var(--font-mono);font-size:.88em;letter-spacing:0;background:var(--wash);border-radius:6px;padding:.08em .32em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 @media (max-width:719px){.fact-slide .big{font-size:32px}}
 .code{flex:1;min-width:0;font:400 16px/1.5 var(--font-mono);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}

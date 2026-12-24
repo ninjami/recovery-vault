@@ -18,7 +18,7 @@ I turned on 2FA for Laravel Forge and got a list of recovery codes to keep somew
 
 ## Use it
 
-**[vault.ninjami.com](https://vault.ninjami.com)** is the quickest way. It serves the same file as this repository, and your vault never leaves your device.
+**[rekoveri.ninjami.com](https://rekoveri.ninjami.com)** is the quickest way. It serves the same file as this repository, and your vault never leaves your device.
 
 If you would rather not trust a hosted page, download `dist/rekoveri.html` and open it in a browser on your computer. It works offline.
 
@@ -33,7 +33,7 @@ Do not keep the only copy of the passphrase, or the codes for your password mana
 
 ### Install it as an app (optional)
 
-In Chrome or Edge on a computer, open [vault.ninjami.com](https://vault.ninjami.com) and use the install icon in the address bar. You can then open `.age` files with Rekoveri from Finder or Explorer, edit the entries and save into the same file. It is still the hosted page in its own window, so it needs a connection to start.
+In Chrome or Edge on a computer, open [rekoveri.ninjami.com](https://rekoveri.ninjami.com) and use the install icon in the address bar. You can then open `.age` files with Rekoveri from Finder or Explorer, edit the entries and save into the same file. It is still the hosted page in its own window, so it needs a connection to start.
 
 An `.age` file that holds something other than a vault is never written to.
 
@@ -102,7 +102,7 @@ Leave off anything that rewrites HTML or injects scripts, such as analytics. The
 To check a hosted copy, compare its hash with `dist/SHA256SUMS`:
 
 ```sh
-curl -s https://vault.ninjami.com/ | shasum -a 256
+curl -s https://rekoveri.ninjami.com/ | shasum -a 256
 ```
 
 ## Security problems

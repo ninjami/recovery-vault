@@ -94,6 +94,8 @@ with sync_playwright() as p:
     check("embedded fonts load", {"Fraunces", "Figtree", "DM Mono"} <= set(fonts), fonts)
     check("embedded logo loads", pg.evaluate("document.getElementById('logo').naturalWidth > 0"))
     check("no errors on load", not errors, errors)
+    pg.click("#btn-terminal"); pg.wait_for_timeout(1200)
+    check("the terminal link opens the guide", pg.get_attribute("#tab-without", "aria-selected") == "true" and pg.evaluate("(r => r.top >= 0 && r.top < innerHeight)(document.getElementById('facts').getBoundingClientRect())"))
 
     # ── new vault, saved, opened by the age program ──
     add("GitHub", "aaa-111\nbbb-222", click=False)

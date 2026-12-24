@@ -560,6 +560,11 @@ addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
   $("tab-use").addEventListener("click", () => load("use"));
   $("tab-safe").addEventListener("click", () => load("safe"));
   $("tab-without").addEventListener("click", () => load("without"));
+  $("btn-terminal").addEventListener("click", () => {
+    load("without");
+    $("facts").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    $("tab-without").focus({ preventScroll: true });
+  });
   prev.addEventListener("click", () => go(current() - 1));
   next.addEventListener("click", () => go(current() + 1));
   track.addEventListener("keydown", (e) => {
