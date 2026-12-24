@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="%CSP%">
+<meta name="referrer" content="no-referrer">
+<meta name="google" content="notranslate">
+<meta name="robots" content="noarchive">
+<title>Recovery vault</title>
+<meta name="description" content="Keep your 2FA recovery codes apart from your passwords, in one encrypted file that opens in your browser.">
+<style>%STYLE%</style>
+</head>
+<body>
+<main class="wrap">
+<input type="file" id="file-input" hidden aria-label="Vault file">
+
+<!-- Shared pieces: type, buttons, fields, the highlighter mark -->
+<header class="mast">
+  <img src="%LOGO%" alt="Ninjami" id="logo">
+  <h1 class="title">Recovery vault</h1>
+  <div class="actions" id="vault-actions" hidden>
+    <button type="button" class="btn" id="btn-save" hidden><span>Save file</span></button>
+    <button type="button" class="btn is-outline is-icon alt" id="btn-lock" aria-label="Lock" title="Lock"></button>
+  </div>
+</header>
+<div class="lead">
+  <p class="intro" id="intro">Keep your recovery codes apart from your passwords.</p>
+</div>
+
+<!-- ───────── Unlock ───────── -->
+<section id="view-unlock" hidden>
+  <form class="card" id="unlock-form">
+    <h2 class="heading">Unlock</h2>
+    <p class="fact" id="unlock-file"></p>
+    <p id="unlock-merge" hidden></p>
+    <div class="field">
+      <label for="unlock-pass">Passphrase</label>
+      <div class="with-btn">
+        <input type="password" id="unlock-pass" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button type="button" class="btn is-outline is-small" id="btn-show" aria-pressed="false">Show</button>
+      </div>
+    </div>
+    <div class="btns">
+      <button type="submit" class="btn" id="btn-unlock">Unlock</button>
+      <button type="button" class="btn is-outline alt" id="btn-unlock-back">Back</button>
+    </div>
+    <p class="msg" id="unlock-msg" role="status"></p>
+  </form>
+</section>
+
+<!-- ───────── Vault ───────── -->
+<section id="view-vault" hidden>
+  <div class="card" id="lock-confirm" hidden>
+    <h2 class="heading">Lock without saving</h2>
+    <p>You have unsaved changes. Locking now discards them.</p>
+    <div class="btns">
+      <button type="button" class="btn" id="btn-lock-yes">Lock and discard</button>
+      <button type="button" class="btn is-outline alt" id="btn-lock-no">Keep open</button>
+    </div>
+  </div>
+
+  <form class="card" id="setpass-form" hidden>
+    <div><button type="button" class="quiet with-icon" id="btn-setpass-back"><span>Back to vault</span></button></div>
+    <h2 class="heading">Your passphrase</h2>
+    <p>It opens your vault and cannot be recovered. Store it in your password manager, or change it to your own.</p>
+    <div class="field">
+      <label for="setpass-phrase">Passphrase</label>
+      <textarea id="setpass-phrase" rows="1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+      <p class="small" id="setpass-note" hidden>Your own phrase. Random words are harder to guess.</p>
+    </div>
+    <div class="btns">
+      <button type="button" class="btn is-outline is-small" id="btn-copy-pass"></button>
+      <button type="button" class="btn is-outline is-small alt" id="btn-suggest"><span>New words</span></button>
+    </div>
+    <label class="tick" for="setpass-stored"><input type="checkbox" id="setpass-stored" autocomplete="off"><span>I have stored it</span></label>
+    <div class="btns"><button type="submit" class="btn" id="btn-setpass-save"><span>Save file</span></button></div>
+    <div><button type="button" class="quiet" id="btn-merge-save">Add to existing vault instead</button></div>
+    <p class="msg" id="setpass-msg" role="status"></p>
+  </form>
+
+  <p class="msg" id="save-msg" role="status"></p>
+  <div class="btns" id="copy-enc-row" hidden><button type="button" class="btn is-outline is-small" id="btn-copy-enc">Copy encrypted text</button></div>
+
+  <div id="vault-main">
+    <aside id="import">
+      <h2 class="heading">Already have a vault?</h2>
+      <p class="small">Choose the file, or drop it here.</p>
+      <div class="btns"><button type="button" class="btn is-outline is-small" id="btn-open"><span>Open vault</span></button></div>
+      <div><button type="button" class="quiet" id="btn-paste-toggle" aria-expanded="false">Paste encrypted text</button></div>
+      <div class="stack" id="paste-box" hidden>
+        <div class="field">
+          <label for="paste-input">Encrypted text</label>
+          <textarea id="paste-input" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+        </div>
+        <button type="button" class="btn is-outline is-small" id="btn-paste-open">Open pasted text</button>
+      </div>
+      <p class="msg" id="start-msg" role="status"></p>
+    </aside>
+    <aside id="side" hidden>
+      <div class="side-top">
+        <span class="small" id="vault-name"></span>
+      </div>
+      <div class="ask" id="search-wrap" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <label class="vh" for="search">Search services</label>
+        <input type="search" id="search" autocomplete="off" spellcheck="false" placeholder="Search services">
+      </div>
+      <ul id="entries"></ul>
+      <div class="btns"><button type="button" class="btn is-outline is-small" id="btn-add"><span>Add entry</span></button></div>
+      <div id="side-merge" hidden><button type="button" class="quiet" id="btn-merge-side">Add to existing vault</button></div>
+    </aside>
+    <div id="detail" hidden></div>
+  </div>
+
+  <section id="facts" hidden aria-label="Guide">
+    <div class="facts-head">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab" id="tab-use" role="tab" aria-selected="true">How to use it</button>
+        <button type="button" class="tab" id="tab-safe" role="tab" aria-selected="false">Why it is safe</button>
+        <button type="button" class="tab" id="tab-without" role="tab" aria-selected="false">Without it</button>
+      </div>
+      <span class="fact" id="facts-count"></span>
+      <div class="icon-btns" id="facts-nav"></div>
+    </div>
+    <div class="facts-track" id="facts-track" tabindex="0"></div>
+  </section>
+</section>
+
+</main>
+<footer class="wrap foot small">Free and open source. Not independently audited. <a href="https://github.com/ninjami/recovery-vault" rel="noopener noreferrer">Source on GitHub</a></footer>
+
+%TEMPLATES%
+
+<script type="module">%SCRIPT%</script>
+</body>
+</html>

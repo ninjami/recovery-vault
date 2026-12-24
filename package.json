@@ -1,0 +1,15 @@
+{
+  "name": "recovery-vault",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Keep your recovery codes apart from your passwords, in one encrypted file.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "age-encryption": "0.3.1",
+    "esbuild": "0.28.2"
+  }
+}
