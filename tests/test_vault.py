@@ -232,6 +232,38 @@ with sync_playwright() as p:
     add("Extra", "fourth-4"); pg.click("#btn-save"); said("has changed since you opened it")
     check("never overwrites a file that changed elsewhere", pg.evaluate("disk()") == second and len(downloads) == 1 and pg.is_visible("#btn-save"))
     check("no errors while saving in place", not errors, errors)
+
+    # ── .age files that are not vaults ──
+    def seal(name, data):
+        (TMP / "in").write_bytes(data)
+        age(["-a", "-p", "-o", str(TMP / name), str(TMP / "in")], [CLI_PASS, CLI_PASS])
+        return (TMP / name).read_text()
+
+    def reopen(text):
+        pg.goto(f"http://127.0.0.1:{web.server_port}/{PAGE.name}")
+        pg.evaluate("t => overwrite(t)", text)
+        pg.click("#btn-open"); pg.fill("#unlock-pass", CLI_PASS); pg.click("#btn-unlock")
+
+    reopen(seal("photo.age", bytes(range(256)) * 20))
+    pg.locator("#unlock-msg", has_text="something other than text").wait_for(timeout=60000)
+    check("refuses files that are not text", not pg.is_visible("#view-vault"))
+    note = seal("note.age", b"Dear diary,\n\n## Monday\nrain\n")
+    reopen(note); opened(); said("was not made as a vault")
+    add("New", "x-1"); pg.evaluate("window.cancelSave = true"); pg.click("#btn-save"); said("Not saved yet")
+    check("never writes into a file that is not a vault", pg.evaluate("disk()") == note)
+
+    # ── opened from the desktop, as the installed app does it ──
+    pg3 = ctx2.new_page()
+    pg3.add_init_script("""Object.defineProperty(window, 'launchQueue', { value: { setConsumer: async (f) =>
+      f({ files: [await (await navigator.storage.getDirectory()).getFileHandle('my.age')] }) } });""")
+    pg.evaluate("t => overwrite(t)", second)
+    pg3.goto(f"http://127.0.0.1:{web.server_port}/{PAGE.name}")
+    pg3.fill("#unlock-pass", phrase); pg3.click("#btn-unlock")
+    pg3.locator(".side-item").first.wait_for(timeout=60000)
+    check("a double-clicked vault opens with its entries", pg3.locator(".side-item .name").all_inner_texts() == ["GitHub", "Google"])
+    pg3.click("#btn-add"); pg3.fill(".entry-form input", "Desk"); pg3.fill(".entry-form textarea", "d-1"); pg3.click(".entry-form button[type=submit]")
+    pg3.click("#btn-save"); pg3.locator("#save-msg", has_text="Saved to my.age").wait_for(timeout=60000)
+    check("and saves back into the same file", pg3.evaluate("disk()") != second)
     browser.close()
 
 shutil.rmtree(TMP)

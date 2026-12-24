@@ -25,6 +25,12 @@ To change something later, open the vault, edit and save. Chrome and Edge on a c
 
 Do not keep the only copy of the passphrase, or the codes for your password manager itself, somewhere you can only reach with those codes.
 
+### Install it as an app (optional)
+
+In Chrome or Edge on a computer, open [vault.ninjami.com](https://vault.ninjami.com) and use the install icon in the address bar. You can then open `.age` files with Recovery vault from Finder or Explorer, edit the entries and save into the same file. It is still the hosted page in its own window, so it needs a connection to start.
+
+An `.age` file that holds something other than a vault is never written to.
+
 ## Open a vault without this tool
 
 The vault is an ordinary [age](https://age-encryption.org) file, encrypted with a passphrase. Nothing in it is specific to this project.
@@ -48,7 +54,7 @@ Enter the passphrase exactly as you stored it, dashes included. You get plain te
 
 - **Encryption** is done by [typage](https://github.com/FiloSottile/typage), the age author's TypeScript implementation: scrypt (N = 2^18, r = 8) and ChaCha20-Poly1305. This project adds no cryptography of its own.
 - **Generated passphrases** are six words from the EFF's list of 7,776, chosen with the browser's secure random source. That is about 77 bits.
-- **No outside requests.** Fonts, logo and code are inside the file. A content security policy allows only the exact script and stylesheet in the file, by hash, and blocks connections, outside images, frames and form submissions.
+- **No outside requests.** Fonts, logo and code are inside the file. A content security policy allows only the exact script and stylesheet in the file, by hash, and blocks connections, outside images, frames and form submissions. The one file the hosted page may fetch is its own `manifest.webmanifest`, which makes it installable.
 - **Text stays text.** Entries are never inserted as HTML, and the browser enforces it with Trusted Types.
 - **Nothing is stored in the browser.** Locking clears the page, and it locks itself after ten idle minutes if there is nothing unsaved.
 
@@ -83,7 +89,7 @@ python3 tests/test_vault.py /path/to/chrome
 
 ## Hosting it
 
-`site/` holds the same file as `index.html`, plus a `_headers` file for Cloudflare. `wrangler.jsonc` points Cloudflare at that folder. No build runs there, so the site serves exactly what is in this repository.
+`site/` holds the same file as `index.html`, plus `manifest.webmanifest` for installing it and a `_headers` file for Cloudflare. `wrangler.jsonc` points Cloudflare at that folder. No build runs there, so the site serves exactly what is in this repository.
 
 Leave off anything that rewrites HTML or injects scripts, such as analytics. The `no-transform` header asks Cloudflare not to. On another host, send the headers in `site/_headers` yourself.
 

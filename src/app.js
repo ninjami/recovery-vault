@@ -31,7 +31,7 @@ function parseVault(text) {
   const out = entries.map((e) => ({ id: e.id, name: e.name, body: e.body.join("\n").trim() }));
   const looseText = loose.join("\n").trim();
   if (looseText) out.unshift({ id: nextId++, name: "Unsorted", body: looseText });
-  return { header: header.join("\n").trim() || DEFAULT_HEADER, entries: out };
+  return { header: header.join("\n").trim() || DEFAULT_HEADER, entries: out, foreign: !!looseText };
 }
 function serializeVault() {
   const parts = [state.header.trim(), ""];
@@ -195,19 +195,26 @@ $("unlock-form").addEventListener("submit", async (e) => {
     // Try the phrase as typed, then with its words joined by dashes and by spaces.
     const words = splitWords(pass), tries = [pass];
     if (words.length > 1) for (const t of [pass.trim(), words.join("-"), words.join(" ")]) if (!tries.includes(t)) tries.push(t);
-    let text = null, used = null, lastErr = null;
+    let plain = null, used = null, lastErr = null;
     for (const t of tries) {
-      try { const d = new Decrypter(); d.addPassphrase(t); text = await d.decrypt(bytes, "text"); used = t; break; }
+      try { const d = new Decrypter(); d.addPassphrase(t); plain = await d.decrypt(bytes); used = t; break; }
       catch (err) { lastErr = err; if (!/no identity matched/.test(String(err && err.message))) break; }
     }
-    if (text === null) throw lastErr;
+    if (plain === null) throw lastErr;
+    let text;
+    try { text = new TextDecoder("utf-8", { fatal: true }).decode(plain); }
+    catch { msg.textContent = "The passphrase is right, but this file holds something other than text, so it cannot be opened here."; return; }
     const added = newEntries(), vault = parseVault(text);
     mergeInto(vault.entries, added);
-    Object.assign(state, fresh(), vault, { passphrase: used, dirty: added.length > 0, handle: state.pendingHandle, onDisk: state.pendingBytes });
+    const { foreign, ...contents } = vault;
+    // Text that does not follow the vault format would be rearranged by saving, so the original is never written to.
+    const own = foreign ? { handle: null, onDisk: null } : { handle: state.pendingHandle, onDisk: state.pendingBytes };
+    Object.assign(state, fresh(), contents, { passphrase: used, dirty: added.length > 0 }, own);
     $("vault-name").textContent = $("unlock-file").textContent;
     $("unlock-pass").value = "";
     openVault();
     if (added.length) $("save-msg").textContent = countText(added.length) + " added. Save the file to keep " + (added.length === 1 ? "it." : "them.");
+    else if (foreign) $("save-msg").textContent = "This file was not made as a vault. If you change it, saving makes a new file and leaves this one alone.";
   } catch (err) {
     msg.textContent = /no identity matched/.test(String(err && err.message))
       ? "Wrong passphrase. Try again."
@@ -222,6 +229,17 @@ $("btn-show").addEventListener("click", () => {
   const show = $("unlock-pass").type === "password";
   $("unlock-pass").type = show ? "text" : "password";
   $("btn-show").textContent = show ? "Hide" : "Show"; $("btn-show").setAttribute("aria-pressed", String(show));
+});
+
+// ── Installed from Chrome or Edge: .age files can be opened from the desktop ──
+if (location.protocol === "https:" || location.hostname === "localhost") {
+  document.head.append(el("link", { rel: "manifest", href: "manifest.webmanifest" }));
+}
+window.launchQueue?.setConsumer(async ({ files }) => {
+  const handle = files?.[0];
+  if (!handle) return;
+  if (state.passphrase || state.dirty) { $("save-msg").textContent = "Lock this vault first, then open the other file."; return; }
+  try { takeFile(await handle.getFile(), handle); } catch { openError("That file could not be read."); }
 });
 
 // ── Vault view ──

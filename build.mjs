@@ -19,6 +19,7 @@ const csp = [
   `script-src ${cspHash(script)}`,    // only this exact script
   `style-src ${cspHash(style)}`,      // only this exact stylesheet
   "img-src data:", "font-src data:",  // only what is embedded in the file
+  "manifest-src 'self'",               // the install information, only from the same site
   "connect-src 'none'", "form-action 'none'", "base-uri 'none'",
   "require-trusted-types-for 'script'", "trusted-types 'none'", // text can never become markup
 ].join("; ");
@@ -31,6 +32,14 @@ const html = read("src/index.html").replace(/%(CSP|STYLE|SCRIPT|TEMPLATES|LOGO)%
 mkdirSync("dist", { recursive: true });
 writeFileSync("dist/recovery-vault.html", html);
 mkdirSync("site", { recursive: true });
+writeFileSync("site/manifest.webmanifest", JSON.stringify({
+  id: "/", name: "Recovery vault", short_name: "Vault", start_url: "/", scope: "/", display: "standalone",
+  description: "Keep your recovery codes apart from your passwords, in one encrypted age file.",
+  background_color: "#f6f4ef", theme_color: "#f6f4ef",
+  icons: [192, 512].map((n) => ({ src: `data:image/png;base64,${b64(`src/icon-${n}.png`)}`, sizes: `${n}x${n}`, type: "image/png", purpose: "any" })),
+  file_handlers: [{ action: "/", accept: { "application/age": [".age"] } }],
+  launch_handler: { client_mode: "navigate-new" }, // each file gets its own window
+}, null, 2) + "\n");
 writeFileSync("site/index.html", html); // the same bytes, under the name a web host expects
 const sum = createHash("sha256").update(html).digest("hex");
 writeFileSync("dist/SHA256SUMS", `${sum}  recovery-vault.html\n`);

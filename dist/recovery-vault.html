@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gMkswiP5aqZEC6Pt9JumKH4Aynlh+uPtuVnjjSfgc9U='; style-src 'sha256-P8+22hjiKZs30bhP8iHrr6z9Eqv2NgS67/HrZCYqOiY='; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RytwOXFo6+PkKUWhNcykYCCnm8VeecFSTynMULoKcYI='; style-src 'sha256-P8+22hjiKZs30bhP8iHrr6z9Eqv2NgS67/HrZCYqOiY='; img-src data:; font-src data:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="google" content="notranslate">
 <meta name="robots" content="noarchive">
@@ -9360,7 +9360,7 @@ function parseVault(text) {
   const out = entries.map((e) => ({ id: e.id, name: e.name, body: e.body.join("\n").trim() }));
   const looseText = loose.join("\n").trim();
   if (looseText) out.unshift({ id: nextId++, name: "Unsorted", body: looseText });
-  return { header: header.join("\n").trim() || DEFAULT_HEADER, entries: out };
+  return { header: header.join("\n").trim() || DEFAULT_HEADER, entries: out, foreign: !!looseText };
 }
 function serializeVault() {
   const parts = [state.header.trim(), ""];
@@ -9558,12 +9558,12 @@ $("unlock-form").addEventListener("submit", async (e) => {
     if (words.length > 1) {
       for (const t of [pass.trim(), words.join("-"), words.join(" ")]) if (!tries.includes(t)) tries.push(t);
     }
-    let text = null, used = null, lastErr = null;
+    let plain = null, used = null, lastErr = null;
     for (const t of tries) {
       try {
         const d = new Decrypter();
         d.addPassphrase(t);
-        text = await d.decrypt(bytes, "text");
+        plain = await d.decrypt(bytes);
         used = t;
         break;
       } catch (err) {
@@ -9571,14 +9571,24 @@ $("unlock-form").addEventListener("submit", async (e) => {
         if (!/no identity matched/.test(String(err && err.message))) break;
       }
     }
-    if (text === null) throw lastErr;
+    if (plain === null) throw lastErr;
+    let text;
+    try {
+      text = new TextDecoder("utf-8", { fatal: true }).decode(plain);
+    } catch {
+      msg.textContent = "The passphrase is right, but this file holds something other than text, so it cannot be opened here.";
+      return;
+    }
     const added = newEntries(), vault = parseVault(text);
     mergeInto(vault.entries, added);
-    Object.assign(state, fresh(), vault, { passphrase: used, dirty: added.length > 0, handle: state.pendingHandle, onDisk: state.pendingBytes });
+    const { foreign, ...contents } = vault;
+    const own = foreign ? { handle: null, onDisk: null } : { handle: state.pendingHandle, onDisk: state.pendingBytes };
+    Object.assign(state, fresh(), contents, { passphrase: used, dirty: added.length > 0 }, own);
     $("vault-name").textContent = $("unlock-file").textContent;
     $("unlock-pass").value = "";
     openVault();
     if (added.length) $("save-msg").textContent = countText(added.length) + " added. Save the file to keep " + (added.length === 1 ? "it." : "them.");
+    else if (foreign) $("save-msg").textContent = "This file was not made as a vault. If you change it, saving makes a new file and leaves this one alone.";
   } catch (err) {
     msg.textContent = /no identity matched/.test(String(err && err.message)) ? "Wrong passphrase. Try again." : "This file could not be opened. It may not be a vault file.";
   } finally {
@@ -9596,6 +9606,22 @@ $("btn-show").addEventListener("click", () => {
   $("unlock-pass").type = show2 ? "text" : "password";
   $("btn-show").textContent = show2 ? "Hide" : "Show";
   $("btn-show").setAttribute("aria-pressed", String(show2));
+});
+if (location.protocol === "https:" || location.hostname === "localhost") {
+  document.head.append(el("link", { rel: "manifest", href: "manifest.webmanifest" }));
+}
+window.launchQueue?.setConsumer(async ({ files }) => {
+  const handle = files?.[0];
+  if (!handle) return;
+  if (state.passphrase || state.dirty) {
+    $("save-msg").textContent = "Lock this vault first, then open the other file.";
+    return;
+  }
+  try {
+    takeFile(await handle.getFile(), handle);
+  } catch {
+    openError("That file could not be read.");
+  }
 });
 function openVault() {
   $("save-msg").textContent = "";
