@@ -528,10 +528,14 @@ function lock() {
   else resetToStart();
 }
 $("btn-lock").addEventListener("click", lock);
-// The logo leads home, to the first screen. With a vault open, that means locking it.
+// The logo leads home. With a vault open, home is its list of entries: it never locks, and never drops typed text.
 $("btn-home").addEventListener("click", () => {
   if (!$("view-unlock").hidden) $("btn-unlock-back").click();
-  else if (!isStart()) lock();
+  else if (!isStart()) {
+    $("lock-confirm").hidden = true;
+    if (!$("setpass-form").hidden) $("btn-setpass-back").click();
+    if (state.editingId == null) { state.openId = state.shownId = null; state.query = $("search").value = ""; render(); }
+  }
   scrollTo({ top: 0 });
 });
 $("btn-lock-yes").addEventListener("click", () => resetToStart());

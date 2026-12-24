@@ -43,11 +43,11 @@ const PICS = {
 // ── Guide: rows of slides to click through. Text between `backticks` is set as code. ──
 const GUIDE = {
   use: [
-    ["Why not in the password manager?", "Two locks, two places", "A recovery code gets you past 2FA. If it sits next to your password, one break-in gives away both. So keep the passwords there and this file somewhere else. The six words can live in your password manager, as long as the file does not.", "apart"],
-    ["Step 1", "Start a vault", "Type a service and its codes, press Done, then save. The page gives you six words. Copy them into your password manager before you go on.", "words"],
+    ["Why not in the password manager?", "Two locks, two places", "A recovery code gets you past 2FA. If it sits next to your password, one break-in gives away both. So keep the passwords there and this file somewhere else. The passphrase for this file can live there too, as long as the file does not.", "apart"],
+    ["Step 1", "Start a vault", "Type a service and its codes, press Done, then save. The page gives you a passphrase. Copy it into your password manager before you go on.", "words"],
     ["Step 2", "Keep one file", "Your vault is a single file, `recovery.age`. Keep it in iCloud Drive or Google Drive, with a copy on your computer. It is encrypted, so those copies are safe to sync.", "onefile"],
     ["Step 3", "Open it here", "Press Open vault and choose the file, or drop it on this page. Nothing is uploaded. Entries you had already typed are added to it.", "open"],
-    ["Step 4", "Unlock", "Paste or type your six words. Spaces or dashes both work, and capitals do not matter.", "unlock"],
+    ["Step 4", "Unlock", "Paste or type your passphrase. Spaces or dashes both work, and capitals do not matter.", "unlock"],
     ["Step 5", "Copy or change", "Use the copy icon next to a code. Add, edit or delete entries when a service gives you new codes.", "copy"],
     ["Step 6", "Save, then replace", "If you changed anything, press Save file. In Chrome and Edge on a computer, it saves into the file you opened. In other browsers you get a new file, so put it where the old one was.", "replace"],
     ["Step 7", "Lock", "Press the lock when you are done. If you only looked, there is nothing to save. The page also locks itself after ten idle minutes.", "lock"],
@@ -60,7 +60,7 @@ const GUIDE = {
     ["Used for real secrets", "SOPS prefers it", "SOPS, a common tool for keeping secrets in code repositories, tells its users to choose `age` over PGP when they can.", "repo"],
     ["The word list", "Five dice per word", "The words come from the EFF's list, built so that each word matches five dice rolls. 6 x 6 x 6 x 6 x 6 is 7,776.", "dice"],
     ["Where it runs", "On this device", "The file is decrypted in your browser's memory. There is no server and no account, and the page carries everything it needs, so it also works offline.", "device"],
-    ["What it cannot do", "No reset", "Forget the six words and the codes are gone. Nobody can recover them, which is also why nobody can take them. A device with malware on it is not safe either.", "noreset"],
+    ["What it cannot do", "No reset", "Lose the passphrase and the codes are gone. Nobody can recover them, which is also why nobody can take them. A device with malware on it is not safe either.", "noreset"],
   ],
   without: [
     ["If this page disappears", "Your file still opens", "Nothing in the file is unique to this page. It is an ordinary `age` file, an open format with a public specification. This page is only a friendlier way to edit it.", "gone"],
