@@ -508,7 +508,18 @@ $("setpass-form").addEventListener("submit", (e) => {
 $("btn-setpass-back").addEventListener("click", () => { $("setpass-form").hidden = true; $("setpass-msg").textContent = ""; clearSecrets(); });
 
 // ── Locking ──
-$("btn-lock").addEventListener("click", () => { if (state.dirty) $("lock-confirm").hidden = false; else resetToStart(); });
+// Ask first if anything would be lost, including text typed into an open entry.
+function lock() {
+  if (state.dirty || formHasText()) { $("setpass-form").hidden = true; $("lock-confirm").hidden = false; }
+  else resetToStart();
+}
+$("btn-lock").addEventListener("click", lock);
+// The logo leads home, to the first screen. With a vault open, that means locking it.
+$("btn-home").addEventListener("click", () => {
+  if (!$("view-unlock").hidden) $("btn-unlock-back").click();
+  else if (!isStart()) lock();
+  scrollTo({ top: 0 });
+});
 $("btn-lock-yes").addEventListener("click", () => resetToStart());
 $("btn-lock-no").addEventListener("click", () => { $("lock-confirm").hidden = true; });
 const formHasText = () => state.editingId != null && [...document.querySelectorAll("#detail input, #detail textarea")].some((f) => f.value !== f.defaultValue && f.value.trim());

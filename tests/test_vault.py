@@ -152,6 +152,20 @@ with sync_playwright() as p:
     pg.evaluate(later)
     check("does not lock over unsaved work", names() == ["Unsaved"], names())
 
+    # ── the logo leads home, and nothing typed is lost without asking ──
+    pg.click("#btn-lock"); pg.click("#btn-lock-yes")
+    pg.fill(".entry-form input", "Typed"); pg.click("#btn-home")
+    check("home keeps text typed on the first screen", pg.input_value(".entry-form input") == "Typed")
+    unlock(TMP / "cli.age", CLI_PASS); pg.locator("#btn-lock").wait_for(timeout=60000)
+    pg.click("#btn-save"); pg.wait_for_timeout(2500)
+    pg.click("#btn-add"); pg.fill(".entry-form input", "Half"); pg.click("#btn-home")
+    check("home asks before losing a half-typed entry", pg.is_visible("#lock-confirm"))
+    pg.click("#btn-lock-no")
+    check("keeping it open keeps the text", pg.input_value(".entry-form input") == "Half")
+    pg.click(".entry-form button:has-text('Cancel')"); pg.click("#btn-home")
+    check("home locks an open vault", pg.is_visible("#import") and not names())
+    add("Unsaved", "keep-me", click=False)
+
     # ── stored text is never treated as markup ──
     pg.click("#btn-lock")
     check("locking asks before discarding", pg.is_visible("#lock-confirm"))
