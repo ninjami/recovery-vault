@@ -10,7 +10,11 @@ There is nothing to install and no account. It is a single HTML file that opens 
 
 ## Use it
 
-1. Download `dist/recovery-vault.html` and open it in a browser. It works offline.
+**[vault.ninjami.com](https://vault.ninjami.com)** is the quickest way. It serves the same file as this repository, and your vault never leaves your device.
+
+If you would rather not trust a hosted page, download `dist/recovery-vault.html` and open it in a browser on your computer. It works offline.
+
+1. Open the page either way.
 2. Type a service and its codes, press **Done**, then **Save file**.
 3. Store the generated passphrase in your password manager.
 4. Keep `recovery.age` somewhere else, such as a cloud drive, with a second copy.
@@ -84,7 +88,7 @@ Leave off anything that rewrites HTML or injects scripts, such as analytics. The
 To check a hosted copy, compare its hash with `dist/SHA256SUMS`:
 
 ```sh
-curl -s https://your-address.example/ | shasum -a 256
+curl -s https://vault.ninjami.com/ | shasum -a 256
 ```
 
 ## Security problems
